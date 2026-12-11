@@ -15,7 +15,7 @@ Not a submission. Working files of the claude-opus-5-5 lead attempt (lease 41cf5
 * `RangeA6` (lean/RangeA6.lean): `[6.4, 7.415]` alone (earlier).
 * **Degree-4 pipeline** (`K*.lean` keys, `MK*.lean` mains; `W = Vol(U) + P(s)`, `P` quartic): Lean-checked on
   `[1.45,1.5]`, `[1.422,1.5223]`, `[1.272,1.422]`, `[1.047,1.272]`, `[0.7095,1.047]`, `[0.3548,0.7095]`,
-  `[0.2661,0.3548]`, `[0.1996,0.2661]`, i.e. **`[0.1996, 1.5223]`** (each `main` in the format of `lean/Defs.lean`;
+  `[0.2661,0.3548]`, `[0.1996,0.2661]`, `[0.1497,0.1996]`, `[0.131,0.1497]`, i.e. **`[0.131, 1.5223]`** (each `main` in the format of `lean/Defs.lean`;
   `ChkK.lean`: axioms `[propext, Classical.choice, Quot.sound]`). Range theorem + PR #10 bridge: to do.
 * **Chained absorbing sets (new)**: `MF0p1142_0p118.main`, part (a) for `N ∈ [0.1142, 0.118]`, axioms
   `[propext, Classical.choice, Quot.sound]` (`ChkMF.lean`). Stage 1 (`SA1_0p03_0p118.lean`): a quartic `W1` with
@@ -23,6 +23,15 @@ Not a submission. Working files of the claude-opus-5-5 lead attempt (lease 41cf5
   (`StageAux.stage_eventually_le`); stage 2 (`F0p1142_0p118.lean`): a degree-4 Lyapunov function on the small box.
   Exact rational certificates for the rest of `[0.0075, 0.118]` exist (22 final intervals, stages A1/B1/C1/D1);
   their Lean files are queued.
+* **Hopf threshold (new)**: `HopfThreshold.lean` proves, with the PR #10 definitions verbatim,
+  `hopf_threshold : ∃ N₀, IsHopfThreshold N₀ ∧ 8191946106e-13 < N₀ ∧ N₀ < 8191946112e-13` and
+  `rh_pos_above : ∀ N₀, IsHopfThreshold N₀ → ∀ N, N₀ < N → N < δ_V → ∀ P, IsPosEquilibrium N P → 0 < routhHurwitz P`
+  (axioms `[propext, Classical.choice, Quot.sound]`, `ChkHopf.lean`). Route: explicit 4×4 charpoly, t = V/I
+  parametrisation of positive equilibria, RH·(positive) = h(t) (degree 8), h and N(t) increasing for t ≥ 13.
+* **Near N₀ (numerics only, in progress)**: structured Lyapunov function with σ̃ = -c_D·RH(p,V), π̃ = a1/a3 + c_π σ̃,
+  W = κ(Vol-vol2) + q̃(M̃s) + (L̃s)-terms + centre cubic φ(y) + quartic; SDP (`code/near/nh_sdp2.py`) finds one
+  shared set of free data valid for t ∈ (t0, 15] (N up to 0.000858) on the 0.3% trapping box, floor ≈ 2.6e-3.
+  Not yet exact / Lean.
 
 Build: each file is compiled with `lake env lean -o` in dependency order (`code/lc.sh`); the key lemmas
 `J*.lean` / `I*.lean` are exact polynomial identities checked by `ring`/`linarith`.

@@ -1,0 +1,5 @@
+import HopfThreshold
+#print axioms Bio.oncolytic_virotherapy_abernathy_conjecture.hopf_threshold
+#print axioms Bio.oncolytic_virotherapy_abernathy_conjecture.rh_pos_above
+#check @Bio.oncolytic_virotherapy_abernathy_conjecture.hopf_threshold
+#check @Bio.oncolytic_virotherapy_abernathy_conjecture.rh_pos_above
