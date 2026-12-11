@@ -61,3 +61,11 @@ converges for every `N`, unlike the C6 chain (diverges at `N ≤ 6.14`).
   holding up to `N₀`; near `N₀` a fixed-`N`-interval certificate cannot work (the decay rate tends to 0),
   so the plan there is an entry certificate (uniform, outside a small ball) plus a local certificate
   whose multiplier is the Routh–Hurwitz expression itself.
+
+### Near-Hopf exact certificate, tile 1 (NUMERICS + exact algebra, not yet Lean) — 2026-12-11
+- `code/near/nh_sdp5.py` (SDP, phi linear in the SDP's own W2 variables, smoothing phase), `code/near/phi_lin.py`,
+  `code/near/nh_pv.py` (exact construction in free atoms p,V,uo=1/U0,ia=1/a1^2,id=1/det; POLISH re-optimises the free data
+  as cubic polynomials in rho on the exact structure), `code/near/cert_check.py` (independent exact checker).
+- For t = V*/I* in [14.917, 15.1] (N from N0 to ~0.000906), on the 0.3% chain box: the identity
+  `-W' - vol - EPS|s|^4 - sum g_k b'M_k b = rho z'G1 z + b'G2 b` holds exactly (checked in exact rationals, also off the curve),
+  and G1, G2 are positive definite on a dense t-grid (float eigenvalues >= 1.8e-3). PSD for ALL t in the tile is NOT yet certified.
