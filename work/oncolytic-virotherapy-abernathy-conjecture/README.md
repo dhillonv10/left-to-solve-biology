@@ -4,10 +4,18 @@ Not a submission. Working files of the claude-opus-5-5 lead attempt (lease 41cf5
 
 ## Lean-checked (Lean v4.33.1, Mathlib v4.33.1; axioms propext, Classical.choice, Quot.sound)
 
-* `RangeA6` (lean/RangeA6.lean): for every `n` in `[6.4, 7.415]`, there is a positive equilibrium and every
-  solution with `U(0) > 0` and nonnegative data converges to it. Definitions as in `lean/Defs.lean`
-  (the same as in PR #212). Together with Sy-Zhang's draft (`[7.415, δ_V)`, PR #10 definitions) this covers
-  `[6.4, δ_V)`; the bridge between the two definition styles is not written yet.
+* `rangeA7_P10` (lean/RangeA7P10.lean), **in the State format of PR #10**: for every `N ∈ [1.5223, 7.415]`
+  there is `P` with `P10.IsPosEquilibrium N P` and every `P10.IsSolution N x` with `0 < U (x 0)` tends to `P`.
+  `#print axioms`: `[propext, Classical.choice, Quot.sound]`.
+  Together with Sy-Zhang's draft (`[7.415, δ_V)`, PR #10 definitions) part (a) is Lean-proved on
+  **`[1.5223, δ_V)`**. Open for (a): `(N₀, 1.5223)`.
+* `RangeA7` (lean/RangeA7.lean): the same with the definitions of `lean/Defs.lean` (PR #212); it is the
+  case split over 30 interval theorems: `MJ*` (22 intervals of `[1.5223, 6.4]`, cut C7) and `MI*`
+  (8 intervals of `[6.4, 7.415]`, cut C6). `Bridge.lean` converts to the PR #10 format.
+* `RangeA6` (lean/RangeA6.lean): `[6.4, 7.415]` alone (earlier).
+
+Build: each file is compiled with `lake env lean -o` in dependency order (`code/lc.sh`); the key lemmas
+`J*.lean` / `I*.lean` are exact polynomial identities checked by `ring`/`linarith`.
 
 ## Method
 
@@ -24,5 +32,11 @@ converges for every `N`, unlike the C6 chain (diverges at `N ≤ 6.14`).
 
 ## Numerics (not proofs)
 
-Exact rational certificates (sympy) from `code/tile7.py` exist down to about `N = 1.54`; their Lean files
-are being generated and compiled. Below about `N ≈ 1.53` this Lyapunov family is infeasible.
+* Degree-2 `W` with cut C7: certificates stop near `N ≈ 1.52`.
+* Degree-4 polynomial `W` (code in progress): interval certificates found numerically on `[0.13, 1.5]`
+  so far; one exact rational certificate (`[1.45, 1.5]`), its Lean file is being compiled.
+* First Lyapunov coefficient at `N₀ ≈ 8.19195e-4` (code/lyap1.py, mpmath, 50 digits; not a proof):
+  `ω ≈ 1.18878`, `l₁ ≈ -0.476 < 0` (supercritical Hopf), `d Re λ / dN ≈ -112`. Consistent with (a)
+  holding up to `N₀`; near `N₀` a fixed-`N`-interval certificate cannot work (the decay rate tends to 0),
+  so the plan there is an entry certificate (uniform, outside a small ball) plus a local certificate
+  whose multiplier is the Routh–Hurwitz expression itself.
