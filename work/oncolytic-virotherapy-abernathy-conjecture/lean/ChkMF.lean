@@ -1,0 +1,3 @@
+import «MF0p1142_0p118»
+#print axioms Bio.oncolytic_virotherapy_abernathy_conjecture.MF0p1142_0p118.main
+#check @Bio.oncolytic_virotherapy_abernathy_conjecture.MF0p1142_0p118.main

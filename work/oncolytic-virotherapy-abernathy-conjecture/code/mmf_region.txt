@@ -1,0 +1,64 @@
+set_option maxHeartbeats 8000000 in
+theorem region (n : ℝ) (ha : {a} ≤ n) (hb : n ≤ {b}) (U I E V : ℝ → ℝ) (hsol : IsSolution n U I E V)
+    (hU0 : ∀ t, 0 ≤ t → 0 ≤ U t) (hI0 : ∀ t, 0 ≤ t → 0 ≤ I t) (hE0 : ∀ t, 0 ≤ t → 0 ≤ E t)
+    (hV0 : ∀ t, 0 ≤ t → 0 ≤ V t) :
+    ∃ T, 0 ≤ T ∧ ∀ t, T ≤ t →
+      U t ≤ {UCf} ∧ n / δV - 1 / 100000 ≤ V t ∧
+      V t ≤ {VCf} ∧ I t ≤ {ICf} ∧
+      I t + γ * E t ^ 2 / (2 * c) ≤ {ZCf} ∧
+      139 * (V t - n / δE) - 1 / 10000 ≤ E t ∧
+      U t + I t + (99 / 100 * δI / c) * E t ≤ 1 + 1 / 10000 ∧
+      (∀ lam ∈ ({{1, 3, 10, 30, 100, 300, 1000, 3000}} : Finset ℝ),
+        lam * (I t - lam * {UCf} * {VCf} / (c - δE * lam)) - E t ≤ 1 / 10000) := by
+  obtain ⟨T0, hT0, hR⟩ := region0 n ha hb U I E V hsol hU0 hI0 hE0 hV0
+  have hU := fun t ht => (hsol t ht).1
+  have hI := fun t ht => (hsol t ht).2.1
+  have hE := fun t ht => (hsol t ht).2.2.1
+  have hV := fun t ht => (hsol t ht).2.2.2
+  have dw : ∀ t, T0 ≤ t → HasDerivWithinAt (fun t => {STAG}.W1 {sx0})
+      ({STAG}.Wd1 n {sx0}) (Ici T0) t := by
+    intro t ht
+    have t0 : 0 ≤ t := le_trans hT0 ht
+    have m := Ici_subset_Ici.mpr hT0
+    have h2 := W1_hasDeriv ((((hU t t0).sub_const {XB0}).div_const {UC}).mono m)
+      ((((hI t t0).sub_const {XB1}).div_const {IC}).mono m)
+      ((((hE t t0).sub_const {XB2}).div_const {EC}).mono m)
+      ((((hV t t0).sub_const {XB3}).div_const {VC}).mono m)
+    refine h2.congr_deriv ?_
+    simp only [{STAG}.Wd1, γ, δI, c, δE, α, δV]
+    ring
+  obtain ⟨T1, hT1, hW⟩ := Aux.stage_eventually_le (b := 1) (δ := {Seps}) hT0 (by norm_num) dw
+    (fun t ht hb1 => by
+      obtain ⟨h1, h2, h3, hI', h4, h5, h6, h7⟩ := hR t ht
+      have t0 : 0 ≤ t := le_trans hT0 ht
+      exact stage_dec_x n (U t) (I t) (E t) (V t) ha hb (hU0 t t0) (hI0 t t0) (hE0 t t0) {args0} hb1)
+  have tg : ∀ t, T1 ≤ t → I t ≤ {I2} ∧ I t + E t ^ 2 / (2 * c) ≤ {Z2} ∧ V t ≤ {V2} := by
+    intro t ht
+    obtain ⟨h1, h2, h3, hI', h4, h5, h6, h7⟩ := hR t (by linarith)
+    have t0 : 0 ≤ t := by linarith
+    exact stage_tgt_x n (U t) (I t) (E t) (V t) ha hb (hU0 t t0) (hI0 t t0) (hE0 t t0) {args0} (hW t ht)
+  have hT1' : 0 ≤ T1 := by linarith
+  have hb6 : ∀ t, T1 ≤ t → U t ≤ {UCf} ∧ V t ≤ {VCf} := fun t ht =>
+    ⟨(hR t (by linarith)).1, by have := (tg t ht).2.2; linarith⟩
+  have C5 : ∀ lam : ℝ, 0 < lam → δE * lam < c →
+      ∃ T, 0 ≤ T ∧ ∀ t, T ≤ t →
+        lam * (I t - lam * {UCf} * {VCf} / (c - δE * lam)) - E t ≤ 1 / 10000 :=
+    fun lam hl hcl => cut_C5 U I E V γ δI c δE lam {UCf} {VCf} (1 / 10000) T1
+      (by norm_num [γ]) (by norm_num [δI]) (by norm_num [δE]) hl hcl (by norm_num) hT1' hI hE
+      hU0 hI0 hE0 hV0 (fun t ht => (hb6 t ht).1) (fun t ht => (hb6 t ht).2)
+{c5new}
+  refine ⟨T1 + S1 + S2 + S3 + S4 + S5 + S6 + S7 + S8, by positivity, fun t ht => ?_⟩
+  obtain ⟨h1, h2, h3, hI', h4, h5, h6, h7⟩ := hR t (by linarith)
+  obtain ⟨g1, g2, g3⟩ := tg t (by linarith)
+  refine ⟨h1, h2, by linarith, by linarith, by simp only [γ, one_mul]; linarith, h5, h6, ?_⟩
+  intro lam hlam
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hlam
+  rcases hlam with h | h | h | h | h | h | h | h <;> subst h
+  · exact l1' t (by linarith)
+  · exact l2' t (by linarith)
+  · exact l3' t (by linarith)
+  · exact l4' t (by linarith)
+  · exact l5' t (by linarith)
+  · exact l6' t (by linarith)
+  · exact l7' t (by linarith)
+  · exact l8' t (by linarith)

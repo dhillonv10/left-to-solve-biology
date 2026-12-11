@@ -1,0 +1,9 @@
+# ---------- stage data
+ST=pickle.load(open('../results/exact_stage%s_%s.pkl'%(SOUT,siv.replace(',','_')),'rb'))
+FINAL=(UC,IC,EC,VC,ZC)
+UC0,IC0,EC0,VC0,ZC0=[R(x) for x in ST['caps'].split(',')]; I2,Z2,V2=[R(x) for x in ST['targets'].split(',')]
+XB=[R(x) for x in ST['XB']]; SNORM=[R(x) for x in ST['NORM']]; Seps=R(ST['eps'])/len(ST['B0'])
+assert ST['a']<=a and b<=ST['b'] and UC==UC0 and I2<=IC and Z2<=ZC and V2<=VC and 2*c*ZC<=EC**2
+assert R(1,100)*a/dV>=R(1,100000), 'V lower-bound fact too weak for G6 at this n'
+UC,IC,EC,VC,ZC=UC0,IC0,EC0,VC0,ZC0
+# ---------- C7 chain

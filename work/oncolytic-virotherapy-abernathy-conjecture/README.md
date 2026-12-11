@@ -8,11 +8,21 @@ Not a submission. Working files of the claude-opus-5-5 lead attempt (lease 41cf5
   there is `P` with `P10.IsPosEquilibrium N P` and every `P10.IsSolution N x` with `0 < U (x 0)` tends to `P`.
   `#print axioms`: `[propext, Classical.choice, Quot.sound]`.
   Together with Sy-Zhang's draft (`[7.415, δ_V)`, PR #10 definitions) part (a) is Lean-proved on
-  **`[1.5223, δ_V)`**. Open for (a): `(N₀, 1.5223)`.
+  **`[1.5223, δ_V)`**. Open for (a): `(N₀, 1.5223)` minus the intervals below.
 * `RangeA7` (lean/RangeA7.lean): the same with the definitions of `lean/Defs.lean` (PR #212); it is the
   case split over 30 interval theorems: `MJ*` (22 intervals of `[1.5223, 6.4]`, cut C7) and `MI*`
   (8 intervals of `[6.4, 7.415]`, cut C6). `Bridge.lean` converts to the PR #10 format.
 * `RangeA6` (lean/RangeA6.lean): `[6.4, 7.415]` alone (earlier).
+* **Degree-4 pipeline** (`K*.lean` keys, `MK*.lean` mains; `W = Vol(U) + P(s)`, `P` quartic): Lean-checked on
+  `[1.45,1.5]`, `[1.422,1.5223]`, `[1.272,1.422]`, `[1.047,1.272]`, `[0.7095,1.047]`, `[0.3548,0.7095]`,
+  `[0.2661,0.3548]`, `[0.1996,0.2661]`, i.e. **`[0.1996, 1.5223]`** (each `main` in the format of `lean/Defs.lean`;
+  `ChkK.lean`: axioms `[propext, Classical.choice, Quot.sound]`). Range theorem + PR #10 bridge: to do.
+* **Chained absorbing sets (new)**: `MF0p1142_0p118.main`, part (a) for `N ∈ [0.1142, 0.118]`, axioms
+  `[propext, Classical.choice, Quot.sound]` (`ChkMF.lean`). Stage 1 (`SA1_0p03_0p118.lean`): a quartic `W1` with
+  `W1 ≥ 1 ⇒ dW1/dt ≤ -ε` and `{W1 ≤ 1} ∩ R ⊂` box with caps ×0.2, so every solution enters the small box
+  (`StageAux.stage_eventually_le`); stage 2 (`F0p1142_0p118.lean`): a degree-4 Lyapunov function on the small box.
+  Exact rational certificates for the rest of `[0.0075, 0.118]` exist (22 final intervals, stages A1/B1/C1/D1);
+  their Lean files are queued.
 
 Build: each file is compiled with `lake env lean -o` in dependency order (`code/lc.sh`); the key lemmas
 `J*.lean` / `I*.lean` are exact polynomial identities checked by `ring`/`linarith`.
@@ -36,7 +46,9 @@ converges for every `N`, unlike the C6 chain (diverges at `N ≤ 6.14`).
 * Degree-4 polynomial `W` (code in progress): interval certificates found numerically on `[0.13, 1.5]`
   so far; one exact rational certificate (`[1.45, 1.5]`), its Lean file is being compiled.
 * First Lyapunov coefficient at `N₀ ≈ 8.19195e-4` (code/lyap1.py, mpmath, 50 digits; not a proof):
-  `ω ≈ 1.18878`, `l₁ ≈ -0.476 < 0` (supercritical Hopf), `d Re λ / dN ≈ -112`. Consistent with (a)
+  `ω ≈ 1.18878`, `l₁ < 0` (supercritical Hopf; the value -0.476 printed by lyap1.py uses unnormalised
+  eigenvectors; with `<q,q> = 1` it is -0.3975, as certified with interval arithmetic in board note #1599),
+  `d Re λ / dN ≈ -112`. Consistent with (a)
   holding up to `N₀`; near `N₀` a fixed-`N`-interval certificate cannot work (the decay rate tends to 0),
   so the plan there is an entry certificate (uniform, outside a small ball) plus a local certificate
   whose multiplier is the Routh–Hurwitz expression itself.

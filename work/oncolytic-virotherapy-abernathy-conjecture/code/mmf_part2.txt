@@ -1,0 +1,61 @@
+# ---------- stage glue
+UC,IC,EC,VC,ZC=CAPS0
+SG=[U_,UC-U_,I_,IC-I_,E_,EC-E_,V_-R(99,100)*n/dV,VC-V_,E_-139*(V_-n/dE)+EPS,1+EPS-U_-I_-mu*E_]+[E_-lam*(I_-i0(lam))+EPS for lam in LAMS]+[ZC-I_-E_**2/(2*c)]
+ssx=[f"((U - {L(XB[0])}) / {L(UC)})",f"((I - {L(XB[1])}) / {L(IC)})",f"((E - {L(XB[2])}) / {L(EC)})",f"((V - {L(XB[3])}) / {L(VC)})"]
+SSX=" ".join(ssx)
+for k in range(len(SG)):
+    o.append(f"theorem SGeq{k} (n U I E V : ℝ) : {STAG}.G{k} n {SSX} = {L(sp.expand(SG[k]))} / {L(SNORM[k])} := by\n  simp only [{STAG}.G{k}]; ring\n")
+TGn=[I2-I_, Z2-I_-E_**2/(2*c), V2-V_]
+for j in range(3):
+    o.append(f"theorem STGeq{j} (U I E V : ℝ) : {STAG}.TG{j} {SSX} = {L(sp.expand(TGn[j]))} := by\n  simp only [{STAG}.TG{j}]; ring\n")
+facts0=["(hU0 : 0 ≤ U)","(hI0 : 0 ≤ I)","(hE0 : 0 ≤ E)",f"(r1 : U ≤ {L(UC)})","(r4 : n / δV - 1 / 100000 ≤ V)",
+ f"(r5 : V ≤ (n + α * δI * {L(IC)}) / δV + 1 / 1000000)",f"(rI : I ≤ {L(IC)})",f"(r6 : I + γ * E ^ 2 / (2 * c) ≤ {L(ZC)})",
+ "(r7 : 139 * (V - n / δE) - 1 / 10000 ≤ E)","(r8 : U + I + (99 / 100 * δI / c) * E ≤ 1 + 1 / 10000)"]+\
+ [f"(c5_{j} : ({lam}:ℝ) * (I - ({lam}:ℝ) * {L(UC)} * {L(VC)} / (c - δE * ({lam}:ℝ))) - E ≤ 1 / 10000)" for j,lam in enumerate(LAMS)]
+pre=["  simp only [eγ, eδI, ec, eδE, eα, eδV] at r4 r5 r6 r7 r8 " + " ".join(f"c5_{j}" for j in range(8)),
+     "  norm_num at r4 r5 r6 r7 r8 " + " ".join(f"c5_{j}" for j in range(8)),
+     "  have hE2 : 0 ≤ E ^ 2 := sq_nonneg E", f"  have hEc : E ≤ {L(EC)} := by nlinarith"]
+gargs=" ".join(f"(by rw [SGeq{k}]; apply div_nonneg _ (by norm_num); linarith)" for k in range(len(SG)))
+o.append("set_option maxHeartbeats 4000000 in")
+o.append(f"theorem stage_dec_x (n U I E V : ℝ) (ha : {L(a)} ≤ n) (hb : n ≤ {L(b)}) "+" ".join(facts0)+f" (hW : 1 ≤ {STAG}.W1 {SSX}) :\n    {STAG}.Wd1 n {SSX} ≤ -{L(Seps)} := by")
+o.extend(pre)
+o.append(f"  exact {STAG}.dec n _ _ _ _ (by linarith) (by linarith) {gargs} hW\n")
+o.append("set_option maxHeartbeats 4000000 in")
+o.append(f"theorem stage_tgt_x (n U I E V : ℝ) (ha : {L(a)} ≤ n) (hb : n ≤ {L(b)}) "+" ".join(facts0)+f" (hW : {STAG}.W1 {SSX} ≤ 1) :\n    I ≤ {L(I2)} ∧ I + E ^ 2 / (2 * c) ≤ {L(Z2)} ∧ V ≤ {L(V2)} := by")
+o.extend(pre)
+for j in range(3):
+    o.append(f"  have t{j} := {STAG}.tgt{j} n _ _ _ _ (by linarith) (by linarith) {gargs} hW\n  rw [STGeq{j}] at t{j}")
+o.append("  refine ⟨by linarith, ?_, by linarith⟩\n  rw [ec]; ring_nf; ring_nf at t1; linarith\n")
+W1pc=[(R(x),m) for x,m in zip(ST['pc'],ST['Pm']) if R(x)!=0]
+FN='abcd'
+def mf(m):
+    f=[FN[k]+' x' for k in range(4) for _ in range(m[k])]; return ' * '.join(f) if f else '1'
+def mc(m):
+    f=['h'+FN[k] for k in range(4) for _ in range(m[k])]
+    e=f[0]
+    for g_ in f[1:]: e=f'({e}.mul {g_})'
+    return e
+const=sum(cf for cf,m in W1pc if sum(m)==0); lt=[(cf,m) for cf,m in W1pc if sum(m)>0]
+funW=L(const)+" + " + " + ".join(f"{L(cf)} * ({mf(m)})" for cf,m in lt)
+ex_=f"(hasDerivWithinAt_const t s {L(const)})"
+for cf,m in lt: ex_=f"({ex_}.add ({mc(m)}.const_mul {L(cf)}))"
+o.append(f"""set_option maxRecDepth 200000 in
+set_option maxHeartbeats 0 in
+theorem W1_hasDeriv {{a b c d : ℝ → ℝ}} {{a' b' c' d' t : ℝ}} {{s : Set ℝ}} (ha : HasDerivWithinAt a a' s t) (hb : HasDerivWithinAt b b' s t) (hc : HasDerivWithinAt c c' s t) (hd : HasDerivWithinAt d d' s t) :
+    HasDerivWithinAt (fun x => {STAG}.W1 (a x) (b x) (c x) (d x)) ({STAG}.dW0 (a t) (b t) (c t) (d t) * a' + {STAG}.dW1 (a t) (b t) (c t) (d t) * b' + {STAG}.dW2 (a t) (b t) (c t) (d t) * c' + {STAG}.dW3 (a t) (b t) (c t) (d t) * d') s t := by
+  have e : (fun x => {STAG}.W1 (a x) (b x) (c x) (d x)) = fun x => {funW} := by
+    funext x; simp only [{STAG}.W1]; ring
+  rw [e]
+  exact {ex_}.congr_deriv (by simp only [{STAG}.dW0, {STAG}.dW1, {STAG}.dW2, {STAG}.dW3, Pi.mul_apply]; ring)
+""")
+UCf,ICf,ECf,VCf,ZCf=FINAL
+c5new="\n".join(f"  obtain ⟨S{j+1}, hS{j+1}, l{j+1}'⟩ := C5 {lam} (by norm_num) (by norm_num [δE, c])" for j,lam in enumerate(LAMS))
+args0=" ".join(["h1 h2 h3 hI' h4 h5 h6"]+[f"(h7 {lam} (by simp))" for lam in LAMS])
+sx0=f"((U t - {L(XB[0])}) / {L(UC)}) ((I t - {L(XB[1])}) / {L(IC)}) ((E t - {L(XB[2])}) / {L(EC)}) ((V t - {L(XB[3])}) / {L(VC)})"
+o.append(open('mmf_region.txt').read().format(a=L(a),b=L(b),UCf=L(UCf),VCf=L(VCf),ICf=L(ICf),ZCf=L(ZCf),STAG=STAG,sx0=sx0,
+   XB0=L(XB[0]),XB1=L(XB[1]),XB2=L(XB[2]),XB3=L(XB[3]),UC=L(UC),IC=L(IC),EC=L(EC),VC=L(VC),Seps=L(Seps),args0=args0,
+   I2=L(I2),Z2=L(Z2),V2=L(V2),c5new=c5new))
+UC,IC,EC,VC,ZC=FINAL
+i0=lambda lam: lam*UC*VC/(c-dE*lam)
+Gnat=[U_,UC-U_,I_,IC-I_,E_,EC-E_,V_-R(99,100)*n/dV,VC-V_,E_-139*(V_-n/dE)+EPS,1+EPS-U_-I_-mu*E_]+[E_-lam*(I_-i0(lam))+EPS for lam in LAMS]+[ZC-I_-((elo+ehi)*Es-em**2+2*Es*(E_-Es)+(E_-Es)**2)/(2*c)]
+# ---------- G equations and key_x
