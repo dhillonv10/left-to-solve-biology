@@ -69,3 +69,17 @@ converges for every `N`, unlike the C6 chain (diverges at `N ≤ 6.14`).
 - For t = V*/I* in [14.917, 15.1] (N from N0 to ~0.000906), on the 0.3% chain box: the identity
   `-W' - vol - EPS|s|^4 - sum g_k b'M_k b = rho z'G1 z + b'G2 b` holds exactly (checked in exact rationals, also off the curve),
   and G1, G2 are positive definite on a dense t-grid (float eigenvalues >= 1.8e-3). PSD for ALL t in the tile is NOT yet certified.
+
+## Near-Hopf Lean infrastructure (2026-12-12; library files compile, tile theorem in progress)
+- `lean/nh/NHPoly, NHMP`: dense Z[t] polynomials and sparse s-polynomials, proof by reflection (`decide +kernel`).
+- `lean/nh/NHK`: **Kronecker shadows** — every Z[t] coefficient is replaced by (value at t = 2^B, l1-bound);
+  `allZero_of_kron` + relation lemmas for all MP operations give `evalMP_zero_of_kcheck` / per-degree split
+  `evalMP_zero_of_kcheckDeg`. Turns ~10 kernel-hours of dense polynomial arithmetic into a few thousand GMP products.
+- `lean/nh/NHQF`: quadratic forms bᵀG(t)b; `lean/nh/NHMat` (psdCheck: s·M − K diag(D) Kᵀ diagonally dominant,
+  `interval_psd`); `lean/nh/NHTaylor` (first-order Taylor with majorant remainder); `lean/nh/NHPsd`
+  (`subtile_psd`, `subtile_pos`: PSD / positivity of a polynomial matrix on a whole subtile from kernel-computed data).
+- Tile 1 (t ∈ [14.9164, 15.1], N₀ < N ≤ 9.06e-4): exact scaled identity verified in Python (0 residual over Z[v][s]);
+  65 subtile PSD certificates generated (exact Python mirror of the Lean checker). Lean compile of the identity
+  (32 MB data) in progress. NOT yet a proven result.
+- Exact links (Python, exact arithmetic): F̂ = dF·q·rhs(X)/Cap; multipliers = c·q^25·U0n^7·a1n²·h⁶ × box constraints;
+  ρ̂ = 1016127·q(t)·hpoly(t) (hpoly = Routh–Hurwitz numerator of HopfThreshold.lean).
